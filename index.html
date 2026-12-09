@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>NEET ASPIRANTS HELPDESK</title>
+<style>
+:root{--bg:#071426;--panel:#10233d;--panel2:#142b49;--text:#f4f8ff;--muted:#a9bbd3;--line:#29415f;--accent:#53d6c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#17385c 0,transparent 38%),linear-gradient(145deg,#06101f,#0a1c33 60%,#071426);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:22px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #ffffff18;background:#071426aa;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:clamp(19px,4vw,27px)}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:13px;margin-top:5px}
+main{max-width:1100px;margin:auto;padding:38px 20px 70px}.hero{padding:28px 0 30px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:620px;line-height:1.7;margin:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 18px}.crumb{color:var(--muted);font-size:14px}.back{border:1px solid var(--line);background:#ffffff0a;color:var(--text);padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{border:1px solid var(--line);background:linear-gradient(145deg,#142b49dd,#0d2038dd);border-radius:20px;padding:22px;text-align:left;color:var(--text);cursor:pointer;transition:.2s;min-height:148px;box-shadow:0 12px 30px #0002}.card:hover{transform:translateY(-4px);border-color:var(--accent);background:linear-gradient(145deg,#193858,#102744)}.icon{font-size:29px}.card h3{margin:14px 0 5px;font-size:19px}.card p{color:var(--muted);margin:0;font-size:13px}.section-title{font-size:22px;margin:0 0 7px}.section-sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.empty{padding:35px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center;grid-column:1/-1}.footer{text-align:center;color:#8094af;font-size:12px;margin-top:55px}
+@media(max-width:560px){main{padding-top:22px}.hero{padding-top:18px}.toolbar{align-items:flex-start}.card{min-height:130px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NEET ASPIRANTS <span>HELPDESK</span></div><div class="tag">Your study space • Class 11 &amp; 12 • NEET preparation</div></header>
+<main>
+<section class="hero"><div class="eyebrow">LEARN • REVISE • ACHIEVE</div><h1>Your notes,<br>one step closer to your goal.</h1><p>Choose a subject, select your class and open a chapter to access its study notes. Notes and downloads will appear here as they are added.</p></section>
+<div class="toolbar"><div class="crumb" id="crumb">Home / Subjects</div><button class="back" id="back" hidden>← Back</button></div>
+<section id="view"><h2 class="section-title">Choose a subject</h2><p class="section-sub">Start with any of the four NEET subjects.</p><div class="grid" id="grid"></div></section>
+<div class="footer">NEET ASPIRANTS HELPDESK · Made for learners</div>
+</main>
+<script>
+const subjects=[
+ {id:'physics',name:'Physics',icon:'⚛️',desc:'Concepts, formulas & numericals'},
+ {id:'chemistry',name:'Chemistry',icon:'🧪',desc:'Physical, organic & inorganic chemistry'},
+ {id:'zoology',name:'Zoology',icon:'🧬',desc:'Animal biology & human physiology'},
+ {id:'botany',name:'Botany',icon:'🌿',desc:'Plant biology & diversity'}
+];
+const chapters={
+ physics:{11:['Physical World','Units and Measurements','Motion in a Straight Line','Motion in a Plane','Laws of Motion','Work, Energy and Power','System of Particles and Rotational Motion','Gravitation','Mechanical Properties of Solids','Mechanical Properties of Fluids','Thermal Properties of Matter','Thermodynamics','Kinetic Theory','Oscillations','Waves'],12:['Electric Charges and Fields','Electrostatic Potential and Capacitance','Current Electricity','Moving Charges and Magnetism','Magnetism and Matter','Electromagnetic Induction','Alternating Current','Electromagnetic Waves','Ray Optics and Optical Instruments','Wave Optics','Dual Nature of Radiation and Matter','Atoms','Nuclei','Semiconductor Electronics']},
+ chemistry:{11:['Some Basic Concepts of Chemistry','Structure of Atom','Classification of Elements and Periodicity','Chemical Bonding and Molecular Structure','Chemical Thermodynamics','Equilibrium','Redox Reactions','Organic Chemistry: Basic Principles','Hydrocarbons'],12:['Solutions','Electrochemistry','Chemical Kinetics','The d- and f-Block Elements','Coordination Compounds','Haloalkanes and Haloarenes','Alcohols, Phenols and Ethers','Aldehydes, Ketones and Carboxylic Acids','Amines','Biomolecules']},
+ zoology:{11:['The Living World','Animal Kingdom','Structural Organisation in Animals','Biomolecules','Cell: The Unit of Life','Cell Cycle and Cell Division','Breathing and Exchange of Gases','Body Fluids and Circulation','Excretory Products and their Elimination','Locomotion and Movement','Neural Control and Coordination','Chemical Coordination and Integration'],12:['Human Reproduction','Reproductive Health','Human Health and Disease','Evolution']},
+ botany:{11:['The Living World','Biological Classification','Plant Kingdom','Morphology of Flowering Plants','Anatomy of Flowering Plants','Cell: The Unit of Life','Cell Cycle and Cell Division','Photosynthesis in Higher Plants','Respiration in Plants','Plant Growth and Development'],12:['Sexual Reproduction in Flowering Plants','Principles of Inheritance and Variation','Molecular Basis of Inheritance','Microbes in Human Welfare','Biotechnology: Principles and Processes','Biotechnology and its Applications','Organisms and Populations','Ecosystem','Biodiversity and Conservation']}
+};
+const grid=document.getElementById('grid'),view=document.getElementById('view'),crumb=document.getElementById('crumb'),back=document.getElementById('back');
+let history=[];
+function card(icon,title,desc,action){const b=document.createElement('button');b.className='card';b.innerHTML='<div class="icon">'+icon+'</div><h3>'+title+'</h3><p>'+desc+'</p>';b.onclick=action;return b}
+function renderHome(){history=[];crumb.textContent='Home / Subjects';back.hidden=true;view.innerHTML='<h2 class="section-title">Choose a subject</h2><p class="section-sub">Start with any of the four NEET subjects.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');subjects.forEach(s=>g.append(card(s.icon,s.name,s.desc,()=>renderClasses(s))))}
+function renderClasses(s){history.push(renderHome);crumb.textContent='Home / '+s.name;back.hidden=false;view.innerHTML='<h2 class="section-title">'+s.name+'</h2><p class="section-sub">Select your class.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');[11,12].forEach(n=>g.append(card('📘','Class '+n,'Open Class '+n+' chapters',()=>renderChapters(s,n))))}
+function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textContent='Home / '+s.name+' / Class '+n;view.innerHTML='<h2 class="section-title">Class '+n+' · '+s.name+'</h2><p class="section-sub">Select a chapter to view its notes.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');(chapters[s.id][n]||[]).forEach((c,i)=>g.append(card('📄',c,'Chapter '+(i+1),()=>renderNotes(s,n,c))))}
+function renderNotes(s,n,c){history.push(()=>renderChapters(s,n));crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;view.innerHTML='<h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p><div class="grid"><div class="empty">📚<br><br>No notes have been uploaded for this chapter yet.<br>Study material will appear here when the administrator adds it.</div></div>'}
+back.onclick=()=>{const fn=history.pop();if(fn)fn();back.hidden=history.length===0};renderHome();
+</script>
+</body></html>
