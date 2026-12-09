@@ -14,7 +14,7 @@ button,input,select{font:inherit}.topbtn,.back,.action{border:1px solid var(--li
 main{max-width:1100px;margin:auto;padding:34px 20px 70px}.hero{padding:24px 0 28px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(30px,6vw,50px);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:650px;line-height:1.7;margin:0}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 18px}.crumb{color:var(--muted);font-size:14px}.back{padding:9px 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .card{border:1px solid var(--line);background:linear-gradient(145deg,#142b49dd,#0d2038dd);border-radius:20px;padding:22px;text-align:left;color:var(--text);cursor:pointer;transition:.2s;min-height:145px;box-shadow:0 12px 30px #0002}.card:hover{transform:translateY(-3px);border-color:var(--accent)}.icon{font-size:29px}.card h3{margin:14px 0 5px;font-size:19px}.card p{color:var(--muted);margin:0;font-size:13px}.section-title{font-size:22px;margin:0 0 7px}.section-sub{color:var(--muted);margin:0 0 20px;font-size:14px}
-.empty{padding:30px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center;grid-column:1/-1;line-height:1.7}.note{border:1px solid var(--line);background:#10233d;border-radius:16px;padding:18px;min-width:0}.note h3{margin:0 0 7px;overflow-wrap:anywhere}.note p{color:var(--muted);font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}.note-actions{display:flex;gap:8px;flex-wrap:wrap}.action{display:inline-block;text-decoration:none;font-size:13px}.danger{border-color:#9b4444;color:#ffc0c0}.footer{text-align:center;color:#8094af;font-size:12px;margin-top:55px}
+.empty{padding:30px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center;grid-column:1/-1;line-height:1.7}.note{border:1px solid var(--line);background:#10233d;border-radius:16px;padding:18px;min-width:0}.note h3{margin:0 0 7px;overflow-wrap:anywhere}.note p{color:var(--muted);font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}.note-actions{display:flex;gap:8px;flex-wrap:wrap}.action{display:inline-block;text-decoration:none;font-size:13px}.chapter-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.chapter-pages{display:flex;flex-direction:column;gap:18px}.study-page{background:#f8fafc;border:1px solid #d7e0ea;border-radius:14px;padding:12px;overflow:hidden;color:#142033}.study-page h3{color:#142033;margin:0 0 10px}.study-image{display:block;width:100%;height:auto;max-height:1100px;object-fit:contain;margin:auto}.study-pdf{width:100%;height:min(85vh,950px);border:0;border-radius:8px;background:white}.file-preview{color:#24364d;padding:24px;text-align:center}.download-chapter{background:var(--accent);color:#06202a;border:0}.danger{border-color:#9b4444;color:#ffc0c0}.footer{text-align:center;color:#8094af;font-size:12px;margin-top:55px}
 .panel{border:1px solid var(--line);background:#10233df2;border-radius:18px;padding:20px;margin:0 0 22px}.panel h3{margin:0 0 14px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted)}.field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#08182b;color:var(--text);min-width:0}.form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.primary{background:var(--accent);color:#06202a;border:0}.status{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}.hidden{display:none!important}
 @media(max-width:560px){main{padding-top:20px}.hero{padding-top:14px}header{align-items:flex-start}.topbtn{padding:9px;font-size:12px}.card{min-height:125px}}
 </style>
@@ -29,6 +29,7 @@ main{max-width:1100px;margin:auto;padding:34px 20px 70px}.hero{padding:24px 0 28
 <div class="footer">NEET ASPIRANTS HELPDESK · Made for learners</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 const SUPABASE_URL='https://nujqzbawlxfewcletvgr.supabase.co';
 const SUPABASE_KEY='sb_publishable_eMsIjIzrxXYj-KknDhlRqQ_3t9udWzk';
@@ -52,7 +53,52 @@ function card(icon,title,desc,action){const b=el('button','card');b.append(el('d
 function renderHome(){history=[];crumb.textContent='Home / Subjects';back.hidden=true;view.innerHTML='<h2 class="section-title">Choose a subject</h2><p class="section-sub">Start with any of the four NEET subjects.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');subjects.forEach(s=>g.append(card(s.icon,s.name,s.desc,()=>renderClasses(s))))}
 function renderClasses(s){history.push(renderHome);crumb.textContent='Home / '+s.name;back.hidden=false;view.innerHTML='<h2 class="section-title">'+s.name+'</h2><p class="section-sub">Select your class.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');[11,12].forEach(n=>g.append(card('📘','Class '+n,'Open Class '+n+' chapters',()=>renderChapters(s,n))))}
 function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textContent='Home / '+s.name+' / Class '+n;view.innerHTML='<h2 class="section-title">Class '+n+' · '+s.name+'</h2><p class="section-sub">Select a chapter to view its notes.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');(chapters[s.id][n]||[]).forEach((c,i)=>g.append(card('📄',c,'Chapter '+(i+1),()=>renderNotes(s,n,c))))}
-async function renderNotes(s,n,c){history.push(()=>renderChapters(s,n));crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;view.innerHTML='<h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p><div class="grid"><div class="empty">Loading notes…</div></div>';const {data,error}=await db.from('notes').select('*').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:false});const g=view.querySelector('.grid');g.innerHTML='';if(error){g.append(el('div','empty','Notes load nahi ho paaye. Please refresh karke dobara try karein.'));console.error(error);return}if(!data||!data.length){g.append(el('div','empty','📚\n\nNo notes have been uploaded for this chapter yet.\nStudy material will appear here when the administrator adds it.'));return}data.forEach(note=>{const box=el('article','note');box.append(el('h3','',note.title||note.file_name),el('p','',note.file_name+' · '+(note.file_type||'Study material')));const actions=el('div','note-actions');const {data:urlData}=db.storage.from('Notes').getPublicUrl(note.file_path);const open=el('a','action','View / Download');open.href=urlData.publicUrl;open.target='_blank';open.rel='noopener';actions.append(open);if(isAdmin()){const del=el('button','action danger','Delete');del.onclick=()=>deleteNote(note);actions.append(del)}box.append(actions);g.append(box)})}
+async function renderNotes(s,n,c){
+ history.push(()=>renderChapters(s,n));
+ crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;
+ view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter">⬇ Download Chapter</button></div><div class="chapter-pages"><div class="empty">Loading chapter pages…</div></div>';
+ const {data,error}=await db.from('notes').select('*').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:true});
+ const pages=view.querySelector('.chapter-pages');
+ const downloadBtn=document.getElementById('downloadChapter');
+ if(error){pages.innerHTML='';pages.append(el('div','empty','Notes load nahi ho paaye. Please refresh karke dobara try karein.'));downloadBtn.disabled=true;console.error(error);return}
+ if(!data||!data.length){pages.innerHTML='';pages.append(el('div','empty','📚\\n\\nIs chapter ke notes abhi upload nahi hue hain.'));downloadBtn.disabled=true;return}
+ downloadBtn.onclick=()=>downloadChapterFiles(data,c,downloadBtn);
+ pages.innerHTML='';
+ data.forEach((note,index)=>{
+  const box=el('article','study-page');
+  box.append(el('h3','',note.title||('Page '+(index+1))));
+  const {data:urlData}=db.storage.from('Notes').getPublicUrl(note.file_path);
+  const url=urlData.publicUrl;
+  const type=(note.file_type||'').toLowerCase();
+  const name=(note.file_name||'').toLowerCase();
+  if(type.startsWith('image/')||/\\.(jpg|jpeg|png|webp|gif)$/i.test(name)){
+   const img=el('img','study-image');img.src=url;img.alt=note.title||note.file_name;img.loading='lazy';box.append(img);
+  }else if(type==='application/pdf'||name.endsWith('.pdf')){
+   const frame=el('iframe','study-pdf');frame.src=url+'#toolbar=0&navpanes=0';frame.title=note.title||note.file_name;box.append(frame);
+  }else{
+   const preview=el('div','file-preview');preview.append(el('p','','Is document ko browser mein seedhe preview nahi kiya ja sakta. Neeche diye button se kholen ya download karein.'));const link=el('a','action','Open / Download file');link.href=url;link.target='_blank';link.rel='noopener';preview.append(link);box.append(preview);
+  }
+  const actions=el('div','note-actions');const dl=el('a','action','⬇ Download this page');dl.href=url;dl.download=note.file_name||'notes';actions.append(dl);
+  if(isAdmin()){const del=el('button','action danger','Delete');del.onclick=()=>deleteNote(note);actions.append(del)}
+  box.append(actions);pages.append(box);
+ });
+}
+async function downloadChapterFiles(notes,chapterName,button){
+ if(typeof JSZip==='undefined'){alert('Download feature load nahi hua. Page refresh karke dobara try karein.');return}
+ const old=button.textContent;button.disabled=true;button.textContent='Preparing ZIP…';
+ try{
+  const zip=new JSZip();const folder=zip.folder(chapterName.replace(/[^a-z0-9_-]/gi,'_'));
+  for(let i=0;i<notes.length;i++){
+   const note=notes[i];const {data}=db.storage.from('Notes').getPublicUrl(note.file_path);
+   const response=await fetch(data.publicUrl);if(!response.ok)throw new Error('File download nahi hui: '+(note.file_name||'notes'));
+   const blob=await response.blob();let filename=(note.file_name||('notes_'+(i+1))).replace(/[\\\\/:*?"<>|]/g,'_');
+   folder.file(String(i+1).padStart(2,'0')+'_'+filename,blob);
+   button.textContent='Preparing '+(i+1)+'/'+notes.length+'…';
+  }
+  const blob=await zip.generateAsync({type:'blob'});const link=document.createElement('a');const objectUrl=URL.createObjectURL(blob);link.href=objectUrl;link.download=chapterName.replace(/[^a-z0-9_-]/gi,'_')+'_Notes.zip';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(objectUrl);
+ }catch(err){alert('Chapter ZIP download nahi ho paya: '+err.message+'\\nAap har page ke neeche Download button se file le sakte hain.')}
+ finally{button.disabled=false;button.textContent=old}
+}
 function isAdmin(){return !!currentUser&&currentUser.email===ADMIN_EMAIL}
 function refreshAdminButton(){adminToggle.textContent=isAdmin()?'Admin Panel / Logout':'Admin Login';if(!isAdmin())adminPanel.classList.add('hidden')}
 function showLogin(){adminPanel.classList.remove('hidden');adminPanel.innerHTML='';adminPanel.append(el('h3','','Admin Login'));const form=el('form','');const fields=el('div','formgrid');const emailWrap=el('div','field'),passWrap=el('div','field');emailWrap.append(el('label','','Admin Email'));const email=el('input');email.type='email';email.required=true;email.autocomplete='username';email.value=ADMIN_EMAIL;passWrap.append(el('label','','Password'));const pass=el('input');pass.type='password';pass.required=true;pass.autocomplete='current-password';passWrap.append(pass);emailWrap.append(email);fields.append(emailWrap,passWrap);const actions=el('div','form-actions'),submit=el('button','action primary','Login');submit.type='submit';const status=el('div','status');actions.append(submit);form.append(fields,actions,status);form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;status.textContent='Signing in…';const {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:pass.value});submit.disabled=false;if(error){status.textContent='Login failed: '+error.message;return}currentUser=data.user;if(!isAdmin()){await db.auth.signOut();currentUser=null;status.textContent='This account is not the configured admin account.';return}status.textContent='Admin login successful.';renderAdminPanel()};adminPanel.append(form)}
