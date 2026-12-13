@@ -99,6 +99,11 @@ function renderNotes(s,n,c){
  const cacheKey='neet-notes-cache-v1:'+s.id+'|'+n+'|'+c;
  let cached=[];
  try{cached=JSON.parse(localStorage.getItem(cacheKey)||'[]')}catch(_e){}
+ // Show a short loading label only on the first visit; cached notes remain instant.
+ if(localStorage.getItem(cacheKey)===null){
+  pages.innerHTML='';
+  pages.append(el('div','empty','Loading...'));
+ }
  const paintNotes=(data)=>{
   pages.innerHTML='';
   if(!data||!data.length){pages.append(el('div','empty','📚 Is chapter ke notes abhi upload nahi hue hain.'));downloadBtn.disabled=true;downloadBtn.onclick=null;return}
@@ -120,7 +125,7 @@ function renderNotes(s,n,c){
  paintNotes(cached);
  // Refresh this chapter quietly in the background and save it for instant future opening.
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
- db.from('notes').select('*').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:true}).abortSignal(controller.signal)
+ db.from('notes').select('id,subject,class_name,chapter,title,file_name,file_path,file_type,created_at').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:true}).abortSignal(controller.signal)
   .then(({data,error})=>{
    if(error){console.error('Notes refresh failed:',error);return}
    const fresh=data||[];try{localStorage.setItem(cacheKey,JSON.stringify(fresh))}catch(_e){}
