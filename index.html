@@ -90,25 +90,10 @@ function card(icon,title,desc,action){const b=el('button','card');b.append(el('d
 function renderHome(){history=[];crumb.textContent='Home / Subjects';back.hidden=true;view.innerHTML='<h2 class="section-title">Choose a subject</h2><p class="section-sub">Start with any of the four NEET subjects.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');subjects.forEach(s=>g.append(card(s.icon,s.name,s.desc,()=>renderClasses(s))))}
 function renderClasses(s){history.push(renderHome);crumb.textContent='Home / '+s.name;back.hidden=false;view.innerHTML='<h2 class="section-title">'+s.name+'</h2><p class="section-sub">Select your class.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');[11,12].forEach(n=>g.append(card('📘','Class '+n,'Open Class '+n+' chapters',()=>renderChapters(s,n))))}
 function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textContent='Home / '+s.name+' / Class '+n;view.innerHTML='<h2 class="section-title">Class '+n+' · '+s.name+'</h2><p class="section-sub">Select a chapter to view its notes.</p><div class="grid" id="grid"></div>';const g=document.getElementById('grid');(chapters[s.id][n]||[]).forEach((c,i)=>g.append(card('📄',c,'Chapter '+(i+1),()=>renderNotes(s,n,c))))}
-const aviincertContent={};
-function renderAviincertChapter(s,n,chapter){
- const host=document.getElementById('aviincertPages');if(!host)return;
- const pages=aviincertContent[s.id+'|'+n+'|'+chapter];
- host.innerHTML='';
- if(!pages){const panel=host.closest('.panel');if(panel)panel.remove();return}
- pages.forEach((p,i)=>{
-  const card=el('article','study-page');card.append(el('div','aviincert-page-label','AVIINCERT STUDY EDITION'),el('div','aviincert-mark','AVIINCERT'),el('h3','',p.title));
-  const para=el('p','');para.style.cssText='color:#26364a;line-height:1.7;font-size:15px;white-space:normal';para.textContent=p.body;card.append(para);
-  if(p.points){const ul=el('ul','');ul.style.cssText='color:#26364a;line-height:1.8;padding-left:22px';p.points.forEach(x=>ul.append(el('li','',x)));card.append(ul)}
-  if(p.extra){const note=el('p','');note.style.cssText='background:#e8f5f3;border-left:4px solid #087f78;padding:12px;color:#183b3b;line-height:1.65';note.textContent=p.extra;card.append(note)}
-  const actions=el('div','note-actions');const dl=el('button','action','⬇ Print / Save this page');dl.onclick=()=>{const w=window.open('','_blank');if(!w){alert('Pop-up allow karein.');return}w.document.write('<html><head><title>'+p.title+'</title><style>body{font:16px Arial;padding:28px;line-height:1.6;color:#172033}.mark{position:fixed;top:8px;right:12px;font-weight:bold;color:#087f78}h1{font-size:22px}</style></head><body><div class="mark">AVIINCERT</div><h1>'+p.title+'</h1><p>'+p.body+'</p><ul>'+((p.points||[]).map(x=>'<li>'+x+'</li>').join(''))+'</ul><p>'+ (p.extra||'')+'</p><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close()};actions.append(dl);card.append(actions);host.append(card);
- });
-}
 function renderNotes(s,n,c){
  history.push(()=>renderChapters(s,n));
  crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;
- view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇ Download Complete Chapter</button></div>'+'<section class="panel" style="margin-bottom:18px"><h3>AVIINCERT Study Edition · Class '+n+'</h3><p class="status">Original, NCERT-syllabus-aligned learning material is being prepared for this chapter. It will appear here first, page by page.</p><div class="chapter-pages" id="aviincertPages"><div class="empty">AVIINCERT chapter material is being prepared.</div></div></section><h3 class="section-title" style="margin:22px 0 12px">Your Uploaded Notes</h3><p class="section-sub">Uploaded notes will appear below the AVIINCERT chapter material, page by page.</p><div class="chapter-pages" id="uploadedNotesPages"><div class="empty">📚 Is chapter ke notes abhi upload nahi hue hain.</div></div>';
- renderAviincertChapter(s,n,c);
+ view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇ Download Complete Chapter</button></div>'+'<h3 class="section-title" style="margin:22px 0 12px">Your Uploaded Notes</h3><p class="section-sub">Is chapter ke uploaded notes yahan page by page dikhaye jayenge.</p><div class="chapter-pages" id="uploadedNotesPages"><div class="empty">📚 Is chapter ke notes abhi upload nahi hue hain.</div></div>';
  const pages=document.getElementById('uploadedNotesPages');
  const downloadBtn=document.getElementById('downloadChapter');
  const cacheKey='neet-notes-cache-v1:'+s.id+'|'+n+'|'+c;
