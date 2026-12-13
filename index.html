@@ -33,7 +33,7 @@ main{max-width:1100px;margin:auto;padding:34px 20px 70px}.hero{padding:24px 0 28
 <body>
 <header><div><div class="brand">NEET ASPIRANTS <span>HELPDESK</span></div><div class="tag">Your study space • Class 11 &amp; 12 • NEET preparation</div></div><button class="topbtn" id="adminToggle">Admin Login</button></header>
 <main>
-<section class="hero"><div class="eyebrow">LEARN • REVISE • ACHIEVE</div><h1>Your notes,<br>one step closer to your goal.</h1><p>Choose a subject, select your class and open a chapter to access its study notes. View and download study material in one place.</p></section>
+<section class="hero"><div class="eyebrow">LEARN • REVISE • ACHIEVE</div><h1>Your NCERT &amp; notes,<br>one step closer to your goal.</h1><p>Choose a subject, select your class and open a chapter to access its study notes. View and download study material in one place.</p></section>
 <section id="adminPanel" class="panel hidden"></section>
 <div class="toolbar"><div class="crumb" id="crumb">Home / Subjects</div><button class="back" id="back" hidden>← Back</button></div>
 <section id="view"><h2 class="section-title">Choose a subject</h2><p class="section-sub">Start with any of the four NEET subjects.</p><div class="grid" id="grid"></div></section>
@@ -80,9 +80,9 @@ function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textConten
 async function renderNotes(s,n,c){
  history.push(()=>renderChapters(s,n));
  crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;
- view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter">⬇ Download Chapter</button></div><div class="chapter-pages"><div class="empty">Loading chapter pages…</div></div>';
+ view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter">⬇ Download Complete Chapter</button></div><section class="panel" style="margin-bottom:18px"><h3>AVIINCERT Study Edition · Class '+n+'</h3><p class="status">Original, NCERT-syllabus-aligned learning material is being prepared for this chapter. It will appear here first, page by page.</p><div class="chapter-pages" id="aviincertPages"><div class="empty">AVIINCERT chapter material is being prepared.</div></div></section><h3 class="section-title" style="margin:22px 0 12px">Your Uploaded Notes</h3><p class="section-sub">Uploaded notes will appear below the AVIINCERT chapter material, page by page.</p><div class="chapter-pages"><div class="empty">Loading uploaded notes…</div></div>';
  const {data,error}=await db.from('notes').select('*').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:true});
- const pages=view.querySelector('.chapter-pages');
+ const pages=view.querySelectorAll('.chapter-pages')[1];
  const downloadBtn=document.getElementById('downloadChapter');
  if(error){pages.innerHTML='';pages.append(el('div','empty','Notes load nahi ho paaye. Please refresh karke dobara try karein.'));downloadBtn.disabled=true;console.error(error);return}
  if(!data||!data.length){pages.innerHTML='';pages.append(el('div','empty','📚\\n\\nIs chapter ke notes abhi upload nahi hue hain.'));downloadBtn.disabled=true;return}
@@ -117,7 +117,7 @@ async function renderPdfAsPages(url,container,loading,title){
   const page=await pdf.getPage(pageNo);const base=page.getViewport({scale:1});const scale=Math.min(2,1200/base.width);const viewport=page.getViewport({scale});
   const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-  const wrap=el('div','study-page');wrap.style.width='100%';wrap.append(el('div','aviincert-page-label','AVIINCERT STUDY EDITION'),el('div','aviincert-mark','AVIINCERT'),el('h3','',''+title+' — Page '+pageNo));const img=el('img','pdf-page-image');img.src=canvas.toDataURL('image/jpeg',0.94);img.alt=title+' page '+pageNo;img.loading='eager';img.decoding='sync';wrap.append(img);container.append(wrap);canvas.width=1;canvas.height=1;
+  const wrap=el('div','study-page');wrap.style.width='100%';wrap.append(el('div','aviincert-page-label','AVIINCERT STUDY EDITION'),el('div','aviincert-mark','AVIINCERT'),el('h3','',''+title+' — Page '+pageNo));const img=el('img','pdf-page-image');const pageData=canvas.toDataURL('image/jpeg',0.94);img.src=pageData;img.alt=title+' page '+pageNo;img.loading='eager';img.decoding='sync';wrap.append(img);const pageActions=el('div','note-actions');const pageDownload=el('a','action','⬇ Download this page');pageDownload.href=pageData;pageDownload.download=(String(title||'chapter').replace(/[^a-z0-9_-]/gi,'_'))+'_page_'+pageNo+'.jpg';pageActions.append(pageDownload);wrap.append(pageActions);container.append(wrap);canvas.width=1;canvas.height=1;
  }
 }
 async function downloadChapterFiles(notes,chapterName,button){
