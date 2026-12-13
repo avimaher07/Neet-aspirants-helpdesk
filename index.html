@@ -93,7 +93,7 @@ function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textConten
 function renderNotes(s,n,c){
  history.push(()=>renderChapters(s,n));
  crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;
- view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇ All Pages</button></div>'+'<h3 class="section-title" style="margin:22px 0 12px">Your Uploaded Notes</h3><p class="section-sub">Is chapter ke uploaded notes yahan page by page dikhaye jayenge.</p><div class="chapter-pages" id="uploadedNotesPages"><div class="empty">📚 Is chapter ke notes abhi upload nahi hue hain.</div></div>';
+ view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇ All Pages</button></div>'+'<h3 class="section-title" style="margin:22px 0 12px">Your Uploaded Notes</h3><p class="section-sub">Is chapter ke uploaded notes yahan page by page dikhaye jayenge.</p><div class="chapter-pages" id="uploadedNotesPages"><div class="empty">Loading...</div></div>';
  const pages=document.getElementById('uploadedNotesPages');
  const downloadBtn=document.getElementById('downloadChapter');
  const cacheKey='neet-notes-cache-v1:'+s.id+'|'+n+'|'+c;
@@ -240,8 +240,8 @@ function renderNotes(s,n,c){
    box.append(actions);pages.append(box);
   });
  };
- // Show the last saved chapter result immediately; no waiting screen on navigation.
- paintNotes(cached);
+ // Show cached notes immediately. If there is no cached result, keep Loading... visible until Supabase responds.
+ if(cached.length)paintNotes(cached);
  // Refresh this chapter quietly in the background and save it for instant future opening.
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
  db.from('notes').select('id,subject,class_name,chapter,title,file_name,file_path,file_type,created_at').eq('subject',s.id).eq('class_name',String(n)).eq('chapter',c).order('created_at',{ascending:true}).abortSignal(controller.signal)
