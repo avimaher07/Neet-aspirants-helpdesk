@@ -102,7 +102,7 @@ function renderNotes(s,n,c){
  try{cached=JSON.parse(localStorage.getItem(cacheKey)||'[]')}catch(_e){}
  const paintNotes=(data)=>{
   pages.innerHTML='';
-  if(!data||!data.length){pages.append(el('div','empty','📚 Is chapter ke notes abhi upload nahi hue hain.'));downloadBtn.disabled=true;downloadBtn.onclick=null;return}
+  if(!data||!data.length){pages.append(el('div','empty','No pages uploaded'));downloadBtn.disabled=true;downloadBtn.onclick=null;return}
   downloadBtn.disabled=false;downloadBtn.onclick=()=>downloadChapterFiles(data,c,downloadBtn);
   data.forEach((note,index)=>{
    const box=el('article','study-page');
