@@ -110,7 +110,7 @@ function renderNotes(s,n,c){
    const {data:urlData}=db.storage.from('Notes').getPublicUrl(note.file_path);const url=urlData.publicUrl;
    const type=(note.file_type||'').toLowerCase(),name=(note.file_name||'').toLowerCase();
    if(type.startsWith('image/')||/\\.(jpg|jpeg|png|webp|gif)$/i.test(name)){const img=el('img','study-image');img.src=url;img.alt=note.title||note.file_name;img.loading='lazy';box.append(img)}
-   else if(type==='application/pdf'||name.endsWith('.pdf')){renderPdfAsPages(url,box,null,note.title||note.file_name).then(()=>{if(isAdmin()){const migrate=el('button','action primary','Convert PDF into separate pages');migrate.type='button';migrate.onclick=()=>migrateOldPdf(note,migrate);box.append(migrate)}}).catch(err=>{const fallback=el('div','file-preview','PDF preview load nahi hua. '+err.message);const a=el('a','action','Open PDF');a.href=url;a.target='_blank';a.rel='noopener';fallback.append(a);box.append(fallback)})}
+   else if(type==='application/pdf'||name.endsWith('.pdf')){renderPdfAsPages(url,box,null,note.title||note.file_name).then(()=>{if(isAdmin())autoMigrateOldPdf(note)}).catch(err=>{const fallback=el('div','file-preview','PDF preview load nahi hua. '+err.message);const a=el('a','action','Open PDF');a.href=url;a.target='_blank';a.rel='noopener';fallback.append(a);box.append(fallback)})}
    else{const preview=el('div','file-preview');preview.append(el('p','','Is document ko browser mein seedhe preview nahi kiya ja sakta. Neeche diye button se kholen ya download karein.'));const link=el('a','action','Open / Download file');link.href=url;link.target='_blank';link.rel='noopener';preview.append(link);box.append(preview)}
    if(isAdmin()&&!((note.file_type||'').toLowerCase()==='application/pdf'||(note.file_name||'').toLowerCase().endsWith('.pdf'))){const adminActions=el('div','page-admin-actions');adminActions.append(el('span','page-action-label','Admin controls'));const replace=el('button','action icon-action','↻');replace.type='button';replace.title='Replace this page';replace.setAttribute('aria-label','Replace this page');replace.onclick=()=>replaceNote(note,replace);const del=el('button','action danger icon-action','🗑');del.type='button';del.title='Delete this page';del.setAttribute('aria-label','Delete this page');del.onclick=()=>deleteNote(note,del);adminActions.append(replace,del);box.append(adminActions)}
    pages.append(box);
@@ -138,9 +138,16 @@ async function renderPdfAsPages(url,container,loading,title){
   const wrap=el('div','study-page');wrap.style.width='100%';wrap.append(el('h3','',''+title+' — Page '+pageNo));const img=el('img','pdf-page-image');const pageData=canvas.toDataURL('image/jpeg',0.94);img.src=pageData;img.alt=title+' page '+pageNo;img.loading='eager';img.decoding='sync';wrap.append(img);container.append(wrap);canvas.width=1;canvas.height=1;
  }
 }
+const migratingOldPdfs=new Set();
+function autoMigrateOldPdf(note){
+ if(migratingOldPdfs.has(String(note.id)))return;
+ migratingOldPdfs.add(String(note.id));
+ const silentButton={disabled:false,textContent:'',};
+ migrateOldPdf(note,silentButton).finally(()=>migratingOldPdfs.delete(String(note.id)));
+}
 async function migrateOldPdf(note,button){
  if(!isAdmin()){alert('Only admin can convert old PDFs.');return}
- if(!confirm('Is purani PDF ke sabhi pages ko alag-alag images mein convert karna hai? Original PDF tabhi delete hogi jab saare pages safely save ho jayenge.'))return;
+ /* Automatic admin-side migration; no manual button or confirmation. */
  button.disabled=true;button.textContent='Converting PDF…';const created=[];
  try{
   if(!window.pdfjsLib)throw new Error('PDF viewer load nahi hua. Page refresh karke dobara try karein.');
@@ -169,10 +176,10 @@ async function migrateOldPdf(note,button){
   const {error:storageErr}=await db.storage.from('Notes').remove([note.file_path]);
   if(storageErr)console.error('Old PDF cleanup failed:',storageErr.message);
   await invalidateChapterCache(note);
-  alert('PDF ke '+pdf.numPages+' pages alag-alag save ho gaye. Ab har page ka apna Replace/Delete option hoga.');
+  console.info('Legacy PDF converted into '+pdf.numPages+' separate pages.');
  }catch(err){
   for(const item of created){if(item.id)await db.from('notes').delete().eq('id',item.id);if(item.path)await db.storage.from('Notes').remove([item.path])}
-  button.disabled=false;button.textContent='Convert PDF into separate pages';alert('Conversion poori nahi hui. Original PDF safe rakhi gayi hai. '+err.message);
+  button.disabled=false;console.error('Automatic PDF conversion failed; original PDF is preserved:',err);
  }
 }
 async function downloadChapterFiles(notes,chapterName,button){
