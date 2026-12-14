@@ -94,7 +94,7 @@ function renderChapters(s,n){history.push(()=>renderClasses(s));crumb.textConten
 function renderNotes(s,n,c){
  history.push(()=>renderChapters(s,n));
  crumb.textContent='Home / '+s.name+' / Class '+n+' / '+c;
- view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇ all pages</button></div><div class="chapter-pages" id="uploadedNotesPages"></div>';
+ view.innerHTML='<div class="chapter-head"><div><h2 class="section-title">'+c+'</h2><p class="section-sub">'+s.name+' · Class '+n+'</p></div><button class="action download-chapter" id="downloadChapter" disabled>⬇️ all pages</button></div><div class="chapter-pages" id="uploadedNotesPages"></div>';
  const pages=document.getElementById('uploadedNotesPages');
  const downloadBtn=document.getElementById('downloadChapter');
  const cacheKey='neet-notes-cache-v1:'+s.id+'|'+n+'|'+c;
@@ -112,7 +112,7 @@ function renderNotes(s,n,c){
    if(type.startsWith('image/')||/\\.(jpg|jpeg|png|webp|gif)$/i.test(name)){const img=el('img','study-image');img.src=url;img.alt=note.title||note.file_name;img.loading='lazy';box.append(img)}
    else if(type==='application/pdf'||name.endsWith('.pdf')){renderPdfAsPages(url,box,null,note.title||note.file_name).then(()=>{if(isAdmin()){const hint=el('p','status','Yeh purana PDF ek hi file ke roop mein saved hai. Iske pages ko alag-alag delete/replace karne ke liye Admin Panel se PDF dobara upload karein; naye uploads har page ko alag save karenge.');box.append(hint)}}).catch(err=>{const fallback=el('div','file-preview','PDF preview load nahi hua. '+err.message);const a=el('a','action','Open PDF');a.href=url;a.target='_blank';a.rel='noopener';fallback.append(a);box.append(fallback)})}
    else{const preview=el('div','file-preview');preview.append(el('p','','Is document ko browser mein seedhe preview nahi kiya ja sakta. Neeche diye button se kholen ya download karein.'));const link=el('a','action','Open / Download file');link.href=url;link.target='_blank';link.rel='noopener';preview.append(link);box.append(preview)}
-   if(isAdmin()){const adminActions=el('div','page-admin-actions');adminActions.append(el('span','page-action-label','Admin controls'));const replace=el('button','action icon-action','↻');replace.type='button';replace.title='Replace this page';replace.setAttribute('aria-label','Replace this page');replace.onclick=()=>replaceNote(note,replace);const del=el('button','action danger icon-action','🗑');del.type='button';del.title='Delete this page';del.setAttribute('aria-label','Delete this page');del.onclick=()=>deleteNote(note,del);adminActions.append(replace,del);box.append(adminActions)}
+   if(isAdmin()&&!((note.file_type||'').toLowerCase()==='application/pdf'||(note.file_name||'').toLowerCase().endsWith('.pdf'))){const adminActions=el('div','page-admin-actions');adminActions.append(el('span','page-action-label','Admin controls'));const replace=el('button','action icon-action','↻');replace.type='button';replace.title='Replace this page';replace.setAttribute('aria-label','Replace this page');replace.onclick=()=>replaceNote(note,replace);const del=el('button','action danger icon-action','🗑');del.type='button';del.title='Delete this page';del.setAttribute('aria-label','Delete this page');del.onclick=()=>deleteNote(note,del);adminActions.append(replace,del);box.append(adminActions)}
    pages.append(box);
   });
  };
